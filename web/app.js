@@ -128,6 +128,7 @@ async function boot() {
   wireControls();
   renderSource();
   renderStats();
+  renderSignals();
   renderTable();
 }
 
@@ -209,6 +210,34 @@ function renderStats() {
     .map((card) => (
       '<div class="stat"><span class="k">' + esc(card.k) + '</span>' +
       '<span class="v ' + card.cls + '">' + esc(String(card.v)) + '</span></div>'
+    ))
+    .join('');
+}
+
+function renderSignals() {
+  const host = $('signals');
+  if (!host) return;
+  const rows = state.rows;
+  const withLiq = rows.filter((r) => number(r.liquidity_usd) != null);
+  const scored = rows.filter((r) => r.band !== 'unknown');
+  const pick = (arr, better) => (arr.length ? arr.reduce((a, b) => (better(a, b) ? a : b)) : null);
+  const best = pick(scored.filter((r) => number(r.liquidity_usd) != null),
+    (a, b) => (number(a.score) || 0) >= (number(b.score) || 0) && number(a.liquidity_usd) > number(b.liquidity_usd));
+  const turnover = pick(withLiq.filter((r) => number(r.vol_liq_ratio) != null),
+    (a, b) => number(a.vol_liq_ratio) >= number(b.vol_liq_ratio));
+  const thin = pick(withLiq, (a, b) => number(a.liquidity_usd) <= number(b.liquidity_usd));
+  const conc = pick(rows.filter((r) => number(r.top10_holder_pct) != null),
+    (a, b) => number(a.top10_holder_pct) >= number(b.top10_holder_pct));
+  const items = [];
+  if (best) items.push({ k: 'strongest long tail', v: best.symbol, d: best.score + '/100 · ' + fmtMoney(best.liquidity_usd) + ' liquidity' });
+  if (turnover) items.push({ k: 'highest turnover', v: turnover.symbol, d: fmtRatio(turnover.vol_liq_ratio) + ' vol/liq · rotate with care' });
+  if (thin) items.push({ k: 'thinnest pool', v: thin.symbol, d: fmtMoney(thin.liquidity_usd) + ' onchain liquidity' });
+  if (conc) items.push({ k: 'most concentrated', v: conc.symbol, d: number(conc.top10_holder_pct).toFixed(1) + '% held by top 10' });
+  host.innerHTML = items
+    .map((it) => (
+      '<div class="signal"><span class="sk">' + esc(it.k) + '</span>' +
+      '<span class="sv">' + esc(it.v) + '</span>' +
+      '<span class="sd">' + esc(it.d) + '</span></div>'
     ))
     .join('');
 }
