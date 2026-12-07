@@ -9,6 +9,9 @@
  */
 
 const SNAPSHOT_URL = '../data/snapshot.json';
+/* try the repo-root layout first, then a self-contained deploy layout
+   where index.html, app.js and data/ all sit in the same directory. */
+const SNAPSHOT_URLS = [SNAPSHOT_URL, 'data/snapshot.json'];
 const BANDS = ['solid', 'thin', 'risky', 'unknown'];
 
 const SAMPLE_SNAPSHOT = {
@@ -100,19 +103,26 @@ const $ = (id) => document.getElementById(id);
 
 /* ------------------------------------------------------------------ boot */
 async function boot() {
-  try {
-    const response = await fetch(SNAPSHOT_URL, { cache: 'no-store' });
-    if (!response.ok) throw new Error('http ' + response.status);
-    const data = await response.json();
-    if (!data || !Array.isArray(data.rows)) throw new Error('snapshot has no rows array');
-    state.snapshot = data;
-    state.rows = normalizeRows(data.rows);
-    state.live = true;
-  } catch (error) {
+  let lastError = null;
+  for (const url of SNAPSHOT_URLS) {
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error('http ' + response.status);
+      const data = await response.json();
+      if (!data || !Array.isArray(data.rows)) throw new Error('snapshot has no rows array');
+      state.snapshot = data;
+      state.rows = normalizeRows(data.rows);
+      state.live = true;
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (!state.live) {
     state.snapshot = SAMPLE_SNAPSHOT;
     state.rows = normalizeRows(SAMPLE_SNAPSHOT.rows);
-    state.live = false;
-    showNotice(error && error.message ? error.message : 'fetch failed');
+    showNotice(lastError && lastError.message ? lastError.message : 'fetch failed');
   }
 
   wireControls();
