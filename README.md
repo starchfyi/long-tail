@@ -11,6 +11,8 @@ into one explainable 0–100 survivability score per token.
 it is a scanner, a static dashboard, and a tiny rule-based agent. no llm, no
 wallet connection, no key in the browser.
 
+**demo:** live dashboard at <https://starch.fyi/longtail/> · 85-second walkthrough at <https://starch.fyi/longtail/demo.mp4> · mirror at <https://starch.fyi/git/long-tail.git>
+
 ```
 +------------------+      +-------------------+      +------------------+
 | coingecko markets| ---> | onchain liquidity | ---> | explainable score|
