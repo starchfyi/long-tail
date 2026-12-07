@@ -1,0 +1,23 @@
+# secrets and local credentials — never commit
+.env
+.env.*
+*.key
+*.pem
+.starch-accounts/
+coingecko.key
+
+# generated data
+data/cache/
+data/snapshot.small.json
+*.tmp
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# editors / os
+.DS_Store
+.idea/
+.vscode/

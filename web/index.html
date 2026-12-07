@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>long-tail — solana token intelligence</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse" aria-hidden="true"></span>
+      <div>
+        <h1>long-tail</h1>
+        <p>solana token intelligence / is this token real, and what are the numbers that say so</p>
+      </div>
+    </div>
+    <div class="source" id="source">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="source-label">loading snapshot…</span>
+    </div>
+  </header>
+
+  <div class="notice hidden" id="notice" role="status">
+    <strong>live snapshot not found.</strong>
+    <span id="notice-text">showing a small built-in sample. run <code>make scan</code>, then reload this page.</span>
+  </div>
+
+  <section class="stats" id="stats" aria-label="snapshot summary"></section>
+
+  <main class="layout">
+    <section class="panel scanner" aria-labelledby="scanner-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="scanner-title">scanner</h2>
+          <p class="hint">tokens outside the top 100 by market cap, scored on liquidity, turnover, holders and survival signals.</p>
+        </div>
+        <span class="count" id="count">0 tokens</span>
+      </div>
+
+      <div class="filters">
+        <div class="filter score-filter">
+          <label for="min-score">min score <output id="min-score-value">0</output></label>
+          <input type="range" id="min-score" min="0" max="100" step="1" value="0">
+        </div>
+        <div class="filter">
+          <label for="band-filter">band</label>
+          <select id="band-filter">
+            <option value="all">all bands</option>
+            <option value="solid">solid</option>
+            <option value="thin">thin</option>
+            <option value="risky">risky</option>
+            <option value="unknown">unknown</option>
+          </select>
+        </div>
+        <div class="filter grow">
+          <label for="search">search</label>
+          <input type="search" id="search" placeholder="symbol, name or address" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="ghost" id="reset" type="button">reset</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="token-table">
+          <thead>
+            <tr>
+              <th scope="col"><button data-key="symbol" type="button">symbol</button></th>
+              <th scope="col" class="num"><button data-key="price_usd" type="button">price</button></th>
+              <th scope="col" class="num"><button data-key="market_cap" type="button">mcap</button></th>
+              <th scope="col" class="num"><button data-key="volume_24h" type="button">volume</button></th>
+              <th scope="col" class="num"><button data-key="liquidity_usd" type="button">liquidity</button></th>
+              <th scope="col" class="num"><button data-key="vol_liq_ratio" type="button">vol/liq</button></th>
+              <th scope="col" class="num"><button data-key="score" type="button">score</button></th>
+              <th scope="col"><button data-key="band" type="button">band</button></th>
+            </tr>
+          </thead>
+          <tbody id="token-body"></tbody>
+        </table>
+      </div>
+      <p class="empty hidden" id="empty">no tokens match these filters.</p>
+      <p class="table-note">liquidity = onchain dex reserve proxy. score is a signal, not a price prediction.</p>
+    </section>
+
+    <aside class="panel ask" aria-labelledby="ask-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="ask-title">ask</h2>
+          <p class="hint">rule-based · runs locally in your browser · no llm</p>
+        </div>
+      </div>
+
+      <div class="chips" id="chips">
+        <button type="button" data-query="show me the 5 highest scoring tokens">top 5</button>
+        <button type="button" data-query="which tokens have volume/liquidity above 3">vol/liq &gt; 3</button>
+        <button type="button" data-query="tokens priced under $0.01">under $0.01</button>
+        <button type="button" data-query="how many risky tokens are there">risky count</button>
+      </div>
+
+      <div class="chat-log" id="chat-log" aria-live="polite">
+        <div class="msg bot">
+          <span class="who">long-tail</span>
+          <p>ask about the snapshot. i can rank tokens, filter by turnover, price, liquidity or market cap, count bands, and explain any symbol's score.</p>
+        </div>
+      </div>
+
+      <form class="ask-form" id="ask-form">
+        <label class="sr-only" for="ask-input">ask a question</label>
+        <input id="ask-input" type="text" placeholder="is bonk real?" autocomplete="off">
+        <button type="submit">ask</button>
+      </form>
+    </aside>
+  </main>
+
+  <footer>
+    <span>coingecko markets + onchain · public snapshot · key never reaches the browser</span>
+    <span id="footer-meta"></span>
+  </footer>
+</body>
+</html>
