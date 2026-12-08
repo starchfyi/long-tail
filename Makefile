@@ -12,10 +12,14 @@ SCAN_PAGES := 1
 SCAN_LIMIT := 60
 endif
 
-.PHONY: scan serve test clean
+.PHONY: scan watch serve test clean
 
 scan:
 	$(PYTHON) -m scanner.collect --pages $(SCAN_PAGES) --limit $(SCAN_LIMIT) --out data/snapshot.json
+
+# Unattended: refresh the snapshot on a timer and append a grounded brief per run.
+watch:
+	$(PYTHON) -m scanner.watch --pages 2 --limit 80 --interval 900
 
 serve:
 	$(PYTHON) -m http.server 8080

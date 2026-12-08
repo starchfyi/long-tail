@@ -7,6 +7,9 @@
 coingecko.key
 
 # generated data
+data/briefs.jsonl
+data/.watch-test.json
+data/.briefs-test.jsonl
 data/cache/
 data/snapshot.small.json
 *.tmp

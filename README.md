@@ -189,6 +189,31 @@ tell me about wif
 `answer_query` returns `{answer, rows, intent, query}`. no network, no model
 calls.
 
+## watch it unattended
+
+the scanner can run itself. `scanner/watch.py` refreshes the snapshot on a
+timer, diffs it against the previous run, and appends one grounded brief per
+pass to `data/briefs.jsonl`. every event carries the numbers that triggered it
+(band change, score delta, liquidity move, token entering or leaving the set),
+so a brief is a record of data, not a guess.
+
+```bash
+make watch                                   # every 15 minutes
+python3 -m scanner.watch --once              # one pass, cron friendly
+python3 -m scanner.watch --interval 3600 --limit 120
+```
+
+cron example:
+
+```cron
+*/15 * * * * cd /path/to/long-tail && python3 -m scanner.watch --once >> watch.log 2>&1
+```
+
+the diff logic (`diff_snapshots`, `brief_text`) is pure and covered by tests, so
+it can be pointed at any two snapshots without touching the network. this is the
+"acts on its own" layer: no llm, no chat surface, just a loop that looks at the
+market and writes down what changed with the receipts attached.
+
 ## dashboard
 
 - dark, lowercase, responsive (table becomes cards on phones)
